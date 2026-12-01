@@ -23,6 +23,7 @@ import { SuggestProductForm } from './components/SuggestProductForm.tsx';
 import { LoadingState } from './components/LoadingState.tsx';
 import { ErrorState } from './components/ErrorState.tsx';
 import { PromoBanner } from './components/PromoBanner.tsx';
+import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
 import { groupByCategory } from './utils/groupByCategory';
 
 function App() {
@@ -216,51 +217,20 @@ function App() {
 							/>
 						}
 					/>
+					<Route
+						path="/products/:id"
+						element={
+							<ProductDetailPage
+								favourites={favourites}
+								cart={cart}
+								toggleFavourite={toggleFavourite}
+								addToCart={addToCart}
+							/>
+						}
+					/>
 				</Routes>
-				{/* <div>
-					<SearchBar value={searchText} onChange={setSearchText} />
-					<p className="mt-2 text-sm text-slate-500">
-						Showing {filteredProducts.length} of {products.length} products
-					</p>
-
-					{loading ? (
-						<LoadingState />
-					) : error ? (
-						<ErrorState message={error} onRetry={fetchProducts} />
-					) : searchText === '' ? (
-						<ProductAll
-							products={products}
-							favourites={favourites}
-							onToggleFavourite={toggleFavourite}
-							cart={cart}
-							onAddToCart={addToCart}
-						/>
-					) :
-					filteredProducts.length === 0 ? (
-						<EmptyState message="No products found" />
-					) : (
-						<ProductAll
-							products={filteredProducts}
-							favourites={favourites}
-							onToggleFavourite={toggleFavourite}
-							cart={cart}
-							onAddToCart={addToCart}
-						/>
-					)}
-				</div> */}
-
-				{/* <SuggestProductForm categories={categories} /> */}
 			</main>
 			<Footer company={company} />
-
-			{/* <CartPanel
-				cart={cart}
-				isOpen={isCartOpen}
-				onClose={closeCart}
-				onIncrease={addToCart}
-				onDecrease={decreaseQuantity}
-				onRemove={removeFromCart}
-			/> */}
 		</div>
 	);
 }

@@ -1,4 +1,5 @@
 import type { Product } from '../types/product';
+import { Link } from 'react-router';
 
 type ProductCardProps = {
 	product: Product;
@@ -38,7 +39,9 @@ export const ProductCard = ({
 				)}
 
 				{/* Image */}
-				<img src={product.thumbnail} alt={product.brand} />
+				<Link to={`/products/${product.id}`}>
+					<img src={product.thumbnail} alt={product.brand} />
+				</Link>
 			</div>
 
 			{/* Product Description */}
@@ -48,7 +51,9 @@ export const ProductCard = ({
 						{product.brand}
 					</p>
 				)}
-				<h3 className="font-bold dark:text-white">{product.title}</h3>
+				<Link to={`/products/${product.id}`}>
+					<h3 className="font-bold dark:text-white">{product.title}</h3>
+				</Link>
 
 				{/* Price and Rating */}
 				<div className="mt-4 flex items-center justify-between">
