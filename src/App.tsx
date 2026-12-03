@@ -10,21 +10,9 @@ import type { Theme } from './types/theme';
 import type { CartItem } from './types/cart';
 import type { Product } from './types/product.ts';
 import type { ProductResponse } from './types/productResponse.ts';
-import { ProductSection } from './components/ProductSection.tsx';
-import { Navbar } from './components/Navbar.tsx';
-import { Footer } from './components/Footer.tsx';
-import { StatsBar } from './components/StatsBar.tsx';
-import { SearchBar } from './components/SearchBar.tsx';
-import { ProductGrid } from './components/ProductGrid.tsx';
-import { EmptyState } from './components/EmptyState.tsx';
-import { ProductAll } from './components/ProductAll.tsx';
-import { CartPanel } from './components/CartPanel.tsx';
-import { SuggestProductForm } from './components/SuggestProductForm.tsx';
-import { LoadingState } from './components/LoadingState.tsx';
-import { ErrorState } from './components/ErrorState.tsx';
-import { PromoBanner } from './components/PromoBanner.tsx';
+import { Layout } from './components/Layout';
 import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
-import { groupByCategory } from './utils/groupByCategory';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 function App() {
 	// Use state variables
@@ -133,11 +121,6 @@ function App() {
 		},
 	];
 	const company = 'SummitGear';
-	const groupedProducts = groupByCategory(products);
-	const categories = Object.keys(groupedProducts);
-	const filteredProducts = products.filter((product) =>
-		product.title.toLowerCase().includes(searchText.toLowerCase()),
-	);
 
 	const fetchProducts = async () => {
 		try {
@@ -169,69 +152,70 @@ function App() {
 	}, [cart]);
 
 	return (
-		<div
-			className={`${theme === 'dark' ? 'dark' : ''} flex flex-col min-h-screen bg-gray-50 dark:bg-slate-900`}>
-			<PromoBanner />
-
-			<Navbar navLinks={navLinks} theme={theme} toggleTheme={toggleTheme} />
-
-			<main className="flex-grow px-8 py-6">
-				<Routes>
-					<Route
-						path="/"
-						element={
-							<HomePage
-								products={products}
-								favourites={favourites}
-								cart={cart}
-								searchText={searchText}
-								setSearchText={setSearchText}
-								toggleFavourite={toggleFavourite}
-								addToCart={addToCart}
-								onRetry={fetchProducts}
-								error={error}
-								loading={loading}
-							/>
-						}
+		<Routes>
+			<Route
+				element={
+					<Layout
+						navLinks={navLinks}
+						theme={theme}
+						toggleTheme={toggleTheme}
+						company={company}
 					/>
-					<Route
-						path="/favourites"
-						element={
-							<FavouritesPage
-								products={products}
-								favourites={favourites}
-								cart={cart}
-								toggleFavourite={toggleFavourite}
-								addToCart={addToCart}
-							/>
-						}
-					/>
-					<Route
-						path="/cart"
-						element={
-							<CartPage
-								cart={cart}
-								onDecrease={decreaseQuantity}
-								onIncrease={addToCart}
-								onRemove={removeFromCart}
-							/>
-						}
-					/>
-					<Route
-						path="/products/:id"
-						element={
-							<ProductDetailPage
-								favourites={favourites}
-								cart={cart}
-								toggleFavourite={toggleFavourite}
-								addToCart={addToCart}
-							/>
-						}
-					/>
-				</Routes>
-			</main>
-			<Footer company={company} />
-		</div>
+				}>
+				<Route
+					index
+					element={
+						<HomePage
+							products={products}
+							favourites={favourites}
+							cart={cart}
+							searchText={searchText}
+							setSearchText={setSearchText}
+							toggleFavourite={toggleFavourite}
+							addToCart={addToCart}
+							onRetry={fetchProducts}
+							error={error}
+							loading={loading}
+						/>
+					}
+				/>
+				<Route
+					path="favourites"
+					element={
+						<FavouritesPage
+							products={products}
+							favourites={favourites}
+							cart={cart}
+							toggleFavourite={toggleFavourite}
+							addToCart={addToCart}
+						/>
+					}
+				/>
+				<Route
+					path="cart"
+					element={
+						<CartPage
+							cart={cart}
+							onDecrease={decreaseQuantity}
+							onIncrease={addToCart}
+							onRemove={removeFromCart}
+						/>
+					}
+				/>
+				<Route
+					path="products/:id"
+					element={
+						<ProductDetailPage
+							favourites={favourites}
+							cart={cart}
+							toggleFavourite={toggleFavourite}
+							addToCart={addToCart}
+						/>
+					}
+				/>
+				<Route path="*" element={<NotFoundPage />} />
+			</Route>
+		</Routes>
 	);
 }
 

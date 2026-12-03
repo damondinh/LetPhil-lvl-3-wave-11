@@ -23,46 +23,21 @@ export const Navbar = ({ navLinks, theme, toggleTheme }: NavbarProps) => {
 
 			{/* Nav Links */}
 			<div className="flex gap-6 item-center justify-between">
-				{navLinks.map(
-					(link) => (
-						<NavLink
-							key={link.href}
-							to={link.href}
-							className="text-center text-sm text-slate-600 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 cursor-pointer">
-							{link.label}{' '}
-							{link.count !== undefined && link.count > 0 && (
-								<span className="rounded-full bg-emerald-800 px-1.5 py-0.5 text-xs font-semibold text-white">
-									{link.count}
-								</span>
-							)}
-						</NavLink>
-					),
-					// // Cart Link
-					// link.onClick ? (
-					// 	<button
-					// 		key={link.href}
-					// 		type="button"
-					// 		onClick={link.onClick}
-					// 		className="inline-flex text-sm text-slate-600 cursor-pointer hover:text-emerald-700 dark:text-slate-400">
-					// 		{link.label}
-					// 		{link.count !== undefined &&
-					// 			`
-					// 		(${link.count})`}
-					// 	</button>
-					// ) : (
-					// 	// Shop, Favourites links
-					// 	<a
-					// 		key={link.href}
-					// 		href={link.href}
-					// 		className="text-center text-sm text-slate-600 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400">
-					// 		{link.label}{' '}
-					// 		{link.count !== undefined && link.count > 0 && (
-					// 			<span className="rounded-full bg-emerald-800 px-1.5 py-0.5 text-xs font-semibold text-white">
-					// 				{link.count}
-					// 			</span>
-					// 		)}
-					// 	</a>
-				)}
+				{navLinks.map((link) => (
+					<NavLink
+						key={link.href}
+						to={link.href}
+						end={link.href === '/'}
+						className={({ isActive }) =>
+							`rounded-lg px-3 py-2 text-sm font-medium ${
+								isActive
+									? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300'
+									: 'text-slate-600 hover:text-emerald-700 dark:text-slate-300'
+							}`
+						}>
+						{link.label}
+					</NavLink>
+				))}
 
 				{/* Toggle Theme */}
 				<button
