@@ -1,6 +1,7 @@
 import type { NavLink as NavLinkType } from '../types/navLink';
 import type { Theme } from '../types/theme';
 import { NavLink } from 'react-router';
+import { useCartStore } from '../store/cartStore';
 
 type NavbarProps = {
 	navLinks: NavLinkType[];
@@ -9,6 +10,9 @@ type NavbarProps = {
 };
 
 export const Navbar = ({ navLinks, theme, toggleTheme }: NavbarProps) => {
+	const cartCount = useCartStore((state) =>
+		state.items.reduce((total, item) => total + item.quantity, 0),
+	);
 	return (
 		<nav className="flex item-center justify-between bg-white px-6 py-4 dark:bg-slate-800">
 			{/* Shop Name */}
@@ -35,7 +39,17 @@ export const Navbar = ({ navLinks, theme, toggleTheme }: NavbarProps) => {
 									: 'text-slate-600 hover:text-emerald-700 dark:text-slate-300'
 							}`
 						}>
-						{link.label}
+						{link.label}{' '}
+						{link.href === '/cart' && cartCount > 0 && (
+							<span className="rounded-full bg-emerald-800 px-1.5 py-0.5 text-xs font-semibold text-white">
+								{cartCount}
+							</span>
+						)}
+						{link.count !== undefined && link.count > 0 && (
+							<span className="rounded-full bg-emerald-800 px-1.5 py-0.5 text-xs font-semibold text-white">
+								{link.count}
+							</span>
+						)}
 					</NavLink>
 				))}
 

@@ -1,22 +1,17 @@
 import type { Product } from '../types/product';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
-import type { CartItem } from '../types/cart';
 
 type ProductAllProps = {
 	products: Product[];
 	favourites: number[];
 	onToggleFavourite: (productId: number) => void;
-	cart: CartItem[];
-	onAddToCart: (product: Product) => void;
 };
 
 export const ProductAll = ({
 	products,
 	favourites,
 	onToggleFavourite,
-	cart,
-	onAddToCart,
 }: ProductAllProps) => {
 	let content;
 	if (products.length === 0) {
@@ -37,11 +32,6 @@ export const ProductAll = ({
 							product={product}
 							isFavourite={favourites.includes(product.id)}
 							onToggleFavourite={onToggleFavourite}
-							cartQuantity={
-								cart.find((item) => item.product.id === product.id)?.quantity ??
-								0
-							}
-							onAddToCart={() => onAddToCart(product)}
 						/>
 					))}
 				</div>

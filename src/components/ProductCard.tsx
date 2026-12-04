@@ -1,22 +1,25 @@
 import type { Product } from '../types/product';
 import { Link } from 'react-router';
+import { useCartStore } from '../store/cartStore';
 
 type ProductCardProps = {
 	product: Product;
 	isFavourite: boolean;
 	onToggleFavourite: (productId: number) => void;
-	cartQuantity: number;
-	onAddToCart: () => void;
 };
 
 export const ProductCard = ({
 	product,
 	isFavourite,
 	onToggleFavourite,
-	cartQuantity,
-	onAddToCart,
 }: ProductCardProps) => {
-	const stockLimitReached = cartQuantity >= product.stock;
+	const addToCart = useCartStore((state) => state.addToCart);
+	const quantity = useCartStore(
+		(state) =>
+			state.items.find((item) => item.product.id === product.id)?.quantity ?? 0,
+	);
+	const stockLimitReached = quantity >= product.stock;
+
 	return (
 		<div className="rounded-2xl border border-slate-200 bg-white shadow-md mt-4 dark:bg-slate-800 dark:border-none">
 			{/* Image */}
@@ -69,7 +72,7 @@ export const ProductCard = ({
 				{/* Add to Cart */}
 				<button
 					type="button"
-					onClick={onAddToCart}
+					onClick={() => addToCart(product)}
 					disabled={stockLimitReached}
 					className="mt-4 w-full rounded-lg bg-emerald-700
              px-4 py-2 text-sm font-semibold text-white

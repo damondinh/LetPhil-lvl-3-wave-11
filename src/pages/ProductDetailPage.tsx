@@ -1,20 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router';
 import type { Product } from '../types/product';
-import type { CartItem } from '../types/cart';
+import { useCartStore } from '../store/cartStore';
 
 type ProductDetailPageProps = {
 	favourites: number[];
-	cart: CartItem[];
 	toggleFavourite: (productId: number) => void;
-	addToCart: (product: Product) => void;
 };
 
 export const ProductDetailPage = ({
 	favourites,
-	cart,
 	toggleFavourite,
-	addToCart,
 }: ProductDetailPageProps) => {
 	// URL parameter
 	const { id } = useParams();
@@ -25,6 +21,14 @@ export const ProductDetailPage = ({
 	const [loading, setLoading] = useState(true);
 
 	const [error, setError] = useState<string | null>(null);
+
+	const addToCart = useCartStore((state) => state.addToCart);
+
+	const quantity = useCartStore(
+		(state) =>
+			state.items.find((item) => item.product.id === product?.id)?.quantity ??
+			0,
+	);
 
 	// Fetch product whenever the ID changes
 	useEffect(() => {
@@ -116,10 +120,7 @@ export const ProductDetailPage = ({
 	// Derived values
 	const isFavourite = favourites.includes(product.id);
 
-	const cartQuantity =
-		cart.find((item) => item.product.id === product.id)?.quantity ?? 0;
-
-	const isMaxStock = cartQuantity >= product.stock;
+	const isMaxStock = quantity >= product.stock;
 
 	// Success state
 	return (

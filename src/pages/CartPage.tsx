@@ -1,25 +1,17 @@
-import type { CartItem } from '../types/cart';
-import type { Product } from '../types/product';
 import EmptyState from '../components/EmptyState';
+import { useCartStore } from '../store/cartStore';
 
-type CartPageProps = {
-	cart: CartItem[];
-	onIncrease: (product: Product) => void;
-	onDecrease: (productId: number) => void;
-	onRemove: (productId: number) => void;
-};
+export const CartPage = () => {
+	const items = useCartStore((state) => state.items);
+	const increase = useCartStore((state) => state.increase);
+	const decrease = useCartStore((state) => state.decrease);
+	const removeFromCart = useCartStore((state) => state.removeFromCart);
 
-export const CartPage = ({
-	cart,
-	onIncrease,
-	onDecrease,
-	onRemove,
-}: CartPageProps) => {
-	const subtotal = cart.reduce(
+	const subtotal = items.reduce(
 		(total, item) => total + item.product.price * item.quantity,
 		0,
 	);
-	const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+	const cartCount = items.reduce((total, item) => total + item.quantity, 0);
 	const formattedSubtotal = subtotal.toLocaleString('en-US', {
 		style: 'currency',
 		currency: 'USD',
@@ -29,16 +21,16 @@ export const CartPage = ({
 			<h1 className="text-3xl font-bold dark:text-white">Your cart</h1>
 
 			<p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-				{totalItems} items
+				{cartCount} items
 			</p>
 
-			{cart.length === 0 ? (
+			{items.length === 0 ? (
 				<EmptyState message="Add something you love from the shop." />
 			) : (
 				<div className="grid gap-6 lg:grid-cols-3">
 					{/* Cart items */}
 					<div className="rounded-xl border border-slate-200 bg-white px-4 lg:col-span-2 dark:bg-slate-800 dark:border-none">
-						{cart.map(({ product, quantity }) => (
+						{items.map(({ product, quantity }) => (
 							<div
 								key={product.id}
 								className="flex items-center gap-4 border-b border-slate-200 py-4 last:border-none dark:border-slate-500">
@@ -60,7 +52,7 @@ export const CartPage = ({
 									<div className="mt-2 flex items-center gap-3 dark:text-white">
 										<button
 											className="cursor-pointer"
-											onClick={() => onDecrease(product.id)}>
+											onClick={() => decrease(product.id)}>
 											−
 										</button>
 
@@ -68,7 +60,7 @@ export const CartPage = ({
 
 										<button
 											disabled={quantity >= product.stock}
-											onClick={() => onIncrease(product)}
+											onClick={() => increase(product.id)}
 											className="disabled:opacity-40 cursor-pointer">
 											+
 										</button>
@@ -81,7 +73,7 @@ export const CartPage = ({
 									</p>
 
 									<button
-										onClick={() => onRemove(product.id)}
+										onClick={() => removeFromCart(product.id)}
 										className="text-sm text-red-600">
 										Remove
 									</button>

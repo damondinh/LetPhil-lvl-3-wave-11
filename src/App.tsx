@@ -7,12 +7,12 @@ import { FavouritesPage } from './pages/FavouritesPage';
 import { CartPage } from './pages/CartPage';
 import type { NavLink } from './types/navLink';
 import type { Theme } from './types/theme';
-import type { CartItem } from './types/cart';
 import type { Product } from './types/product.ts';
 import type { ProductResponse } from './types/productResponse.ts';
 import { Layout } from './components/Layout';
 import { ProductDetailPage } from './pages/ProductDetailPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { useCartStore } from './store/cartStore';
 
 function App() {
 	// Use state variables
@@ -20,8 +20,6 @@ function App() {
 	const [searchText, setSearchText] = useState('');
 	const [theme, setTheme] = useState<Theme>('light');
 	const [favourites, setFavourites] = useState<number[]>([]);
-	const [cart, setCart] = useState<CartItem[]>([]);
-	const [isCartOpen, setIsCartOpen] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -44,71 +42,6 @@ function App() {
 		});
 	};
 
-	// Add to Cart
-	const addToCart = (product: Product) => {
-		setCart((currentCart) => {
-			// 1. Find product exists in cart
-			const existingItem = currentCart.find(
-				(item) => item.product.id === product.id,
-			);
-
-			// 2. if item exists, prevent adding more than available stock
-			if ((existingItem?.quantity ?? 0) >= product.stock) {
-				return currentCart;
-			}
-
-			// 3. Increase qty if product exists
-			if (existingItem) {
-				return currentCart.map((item) =>
-					item.product.id === product.id
-						? { ...item, quantity: item.quantity + 1 }
-						: item,
-				);
-			}
-
-			// 4. Add new product to the cart
-			return [...currentCart, { product, quantity: 1 }];
-		});
-	};
-
-	// Open & Close Cart
-	const openCart = () => {
-		setIsCartOpen(true);
-	};
-	const closeCart = () => {
-		setIsCartOpen(false);
-	};
-
-	// Decrease quantity in Cart
-	const decreaseQuantity = (productId: number) => {
-		setCart((currentCart) =>
-			currentCart
-				.map((item) =>
-					item.product.id === productId
-						? { ...item, quantity: item.quantity - 1 }
-						: item,
-				)
-				.filter((item) => item.quantity > 0),
-		);
-	};
-
-	// Remove from Cart
-	const removeFromCart = (productId: number) => {
-		setCart((currentCart) =>
-			currentCart.filter((item) => item.product.id !== productId),
-		);
-	};
-
-	// Update title
-	const updateDocTitle = () => {
-		const cartQty = cart.reduce((total, item) => total + item.quantity, 0);
-		if (cartQty > 0) {
-			document.title = `SummitGear Market (${cartQty})`;
-		} else {
-			document.title = `SummitGear Market`;
-		}
-	};
-
 	// Other variables
 	const navLinks: NavLink[] = [
 		{ label: 'Shop', href: '/' },
@@ -116,11 +49,12 @@ function App() {
 		{
 			label: 'Cart',
 			href: '/cart',
-			count: cart.reduce((total, item) => total + item.quantity, 0),
-			onClick: openCart,
 		},
 	];
 	const company = 'SummitGear';
+	const cartCount = useCartStore((state) =>
+		state.items.reduce((total, item) => total + item.quantity, 0),
+	);
 
 	const fetchProducts = async () => {
 		try {
@@ -143,13 +77,18 @@ function App() {
 		}
 	};
 
+	const updateDocTitle = () => {
+		document.title =
+			cartCount > 0 ? `SummitGear Market (${cartCount})` : 'SummitGear Market';
+	};
+
 	useEffect(() => {
 		fetchProducts();
 	}, []);
 
 	useEffect(() => {
 		updateDocTitle();
-	}, [cart]);
+	}, [cartCount]);
 
 	return (
 		<Routes>
@@ -168,11 +107,9 @@ function App() {
 						<HomePage
 							products={products}
 							favourites={favourites}
-							cart={cart}
 							searchText={searchText}
 							setSearchText={setSearchText}
 							toggleFavourite={toggleFavourite}
-							addToCart={addToCart}
 							onRetry={fetchProducts}
 							error={error}
 							loading={loading}
@@ -185,31 +122,17 @@ function App() {
 						<FavouritesPage
 							products={products}
 							favourites={favourites}
-							cart={cart}
 							toggleFavourite={toggleFavourite}
-							addToCart={addToCart}
 						/>
 					}
 				/>
-				<Route
-					path="cart"
-					element={
-						<CartPage
-							cart={cart}
-							onDecrease={decreaseQuantity}
-							onIncrease={addToCart}
-							onRemove={removeFromCart}
-						/>
-					}
-				/>
+				<Route path="cart" element={<CartPage />} />
 				<Route
 					path="products/:id"
 					element={
 						<ProductDetailPage
 							favourites={favourites}
-							cart={cart}
 							toggleFavourite={toggleFavourite}
-							addToCart={addToCart}
 						/>
 					}
 				/>

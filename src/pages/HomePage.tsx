@@ -11,11 +11,9 @@ import { ErrorState } from '../components/ErrorState.tsx';
 type HomePageProps = {
 	products: Product[];
 	favourites: number[];
-	cart: CartItem[];
 	searchText: string;
 	setSearchText: (value: string) => void;
 	toggleFavourite: (productId: number) => void;
-	addToCart: (product: Product) => void;
 	onRetry: () => void;
 	error: string | null;
 	loading: boolean;
@@ -24,11 +22,9 @@ type HomePageProps = {
 export const HomePage = ({
 	products,
 	favourites,
-	cart,
 	searchText,
 	setSearchText,
 	toggleFavourite,
-	addToCart,
 	onRetry,
 	error,
 	loading,
@@ -56,8 +52,6 @@ export const HomePage = ({
 					products={products}
 					favourites={favourites}
 					onToggleFavourite={toggleFavourite}
-					cart={cart}
-					onAddToCart={addToCart}
 				/>
 			) : // Searching: -> Display search results
 			filteredProducts.length === 0 ? (
@@ -67,8 +61,6 @@ export const HomePage = ({
 					products={filteredProducts}
 					favourites={favourites}
 					onToggleFavourite={toggleFavourite}
-					cart={cart}
-					onAddToCart={addToCart}
 				/>
 			)}
 		</div>

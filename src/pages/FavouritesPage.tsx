@@ -1,22 +1,17 @@
 import type { Product } from '../types/product';
-import type { CartItem } from '../types/cart';
 import { ProductAll } from '../components/ProductAll.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 
 type FavouritesPageProps = {
 	products: Product[];
 	favourites: number[];
-	cart: CartItem[];
 	toggleFavourite: (productId: number) => void;
-	addToCart: (product: Product) => void;
 };
 
 export const FavouritesPage = ({
 	products,
 	favourites,
-	cart,
 	toggleFavourite,
-	addToCart,
 }: FavouritesPageProps) => {
 	const favouriteProducts = products.filter((product) =>
 		favourites.includes(product.id),
@@ -36,8 +31,6 @@ export const FavouritesPage = ({
 					products={favouriteProducts}
 					favourites={favourites}
 					onToggleFavourite={toggleFavourite}
-					cart={cart}
-					onAddToCart={addToCart}
 				/>
 			)}
 		</div>
