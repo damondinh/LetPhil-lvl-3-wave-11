@@ -4,15 +4,9 @@ import { EmptyState } from '../components/EmptyState.tsx';
 
 type ProductAllProps = {
 	products: Product[];
-	favourites: number[];
-	onToggleFavourite: (productId: number) => void;
 };
 
-export const ProductAll = ({
-	products,
-	favourites,
-	onToggleFavourite,
-}: ProductAllProps) => {
+export const ProductAll = ({ products }: ProductAllProps) => {
 	let content;
 	if (products.length === 0) {
 		content = (
@@ -27,12 +21,7 @@ export const ProductAll = ({
 				</h1> */}
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
 					{products.map((product) => (
-						<ProductCard
-							key={product.id}
-							product={product}
-							isFavourite={favourites.includes(product.id)}
-							onToggleFavourite={onToggleFavourite}
-						/>
+						<ProductCard key={product.id} product={product} />
 					))}
 				</div>
 			</div>

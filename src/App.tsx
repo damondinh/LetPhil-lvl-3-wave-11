@@ -6,7 +6,6 @@ import { HomePage } from './pages/HomePage';
 import { FavouritesPage } from './pages/FavouritesPage';
 import { CartPage } from './pages/CartPage';
 import type { NavLink } from './types/navLink';
-import type { Theme } from './types/theme';
 import type { Product } from './types/product.ts';
 import type { ProductResponse } from './types/productResponse.ts';
 import { Layout } from './components/Layout';
@@ -18,34 +17,13 @@ function App() {
 	// Use state variables
 	const [products, setProducts] = useState<Product[]>([]);
 	const [searchText, setSearchText] = useState('');
-	const [theme, setTheme] = useState<Theme>('light');
-	const [favourites, setFavourites] = useState<number[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-
-	// Toggle Light/Dark theme
-	const toggleTheme = () => {
-		setTheme(theme === 'light' ? 'dark' : 'light');
-	};
-
-	// Toggle Favourites
-	/* avoid pushing and splice bc it mutates the original array */
-	const toggleFavourite = (productId: number) => {
-		setFavourites((currentFavourites) => {
-			// 1. Check product exists in favourites: Remove it from favourites
-			if (currentFavourites.includes(productId)) {
-				return currentFavourites.filter((id) => id !== productId); // filter the id out of the favourites state
-			}
-
-			// 2. Product doesn't exist in favourites: Add it to favourites
-			return [...currentFavourites, productId]; // spread operator creates copy of array and add new product id
-		});
-	};
 
 	// Other variables
 	const navLinks: NavLink[] = [
 		{ label: 'Shop', href: '/' },
-		{ label: 'Favourites', href: '/favourites', count: favourites.length },
+		{ label: 'Favourites', href: '/favourites' },
 		{
 			label: 'Cart',
 			href: '/cart',
@@ -92,24 +70,14 @@ function App() {
 
 	return (
 		<Routes>
-			<Route
-				element={
-					<Layout
-						navLinks={navLinks}
-						theme={theme}
-						toggleTheme={toggleTheme}
-						company={company}
-					/>
-				}>
+			<Route element={<Layout navLinks={navLinks} company={company} />}>
 				<Route
 					index
 					element={
 						<HomePage
 							products={products}
-							favourites={favourites}
 							searchText={searchText}
 							setSearchText={setSearchText}
-							toggleFavourite={toggleFavourite}
 							onRetry={fetchProducts}
 							error={error}
 							loading={loading}
@@ -118,24 +86,10 @@ function App() {
 				/>
 				<Route
 					path="favourites"
-					element={
-						<FavouritesPage
-							products={products}
-							favourites={favourites}
-							toggleFavourite={toggleFavourite}
-						/>
-					}
+					element={<FavouritesPage products={products} />}
 				/>
 				<Route path="cart" element={<CartPage />} />
-				<Route
-					path="products/:id"
-					element={
-						<ProductDetailPage
-							favourites={favourites}
-							toggleFavourite={toggleFavourite}
-						/>
-					}
-				/>
+				<Route path="products/:id" element={<ProductDetailPage />} />
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
 		</Routes>

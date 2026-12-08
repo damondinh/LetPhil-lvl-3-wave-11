@@ -1,5 +1,4 @@
 import type { Product } from '../types/product';
-import type { CartItem } from '../types/cart';
 import { SearchBar } from '../components/SearchBar';
 import { StatsBar } from '../components/StatsBar';
 import { EmptyState } from '../components/EmptyState.tsx';
@@ -10,10 +9,8 @@ import { ErrorState } from '../components/ErrorState.tsx';
 
 type HomePageProps = {
 	products: Product[];
-	favourites: number[];
 	searchText: string;
 	setSearchText: (value: string) => void;
-	toggleFavourite: (productId: number) => void;
 	onRetry: () => void;
 	error: string | null;
 	loading: boolean;
@@ -21,10 +18,8 @@ type HomePageProps = {
 
 export const HomePage = ({
 	products,
-	favourites,
 	searchText,
 	setSearchText,
-	toggleFavourite,
 	onRetry,
 	error,
 	loading,
@@ -48,20 +43,12 @@ export const HomePage = ({
 				<ErrorState message={error} onRetry={onRetry} />
 			) : searchText === '' ? (
 				// Empty Search: -> Default: display all products
-				<ProductAll
-					products={products}
-					favourites={favourites}
-					onToggleFavourite={toggleFavourite}
-				/>
+				<ProductAll products={products} />
 			) : // Searching: -> Display search results
 			filteredProducts.length === 0 ? (
 				<EmptyState message="No products found" />
 			) : (
-				<ProductAll
-					products={filteredProducts}
-					favourites={favourites}
-					onToggleFavourite={toggleFavourite}
-				/>
+				<ProductAll products={filteredProducts} />
 			)}
 		</div>
 	);

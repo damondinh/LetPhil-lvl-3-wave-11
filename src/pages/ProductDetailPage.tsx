@@ -2,16 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router';
 import type { Product } from '../types/product';
 import { useCartStore } from '../store/cartStore';
+import { useFavouritesStore } from '../store/favouritesStore';
 
-type ProductDetailPageProps = {
-	favourites: number[];
-	toggleFavourite: (productId: number) => void;
-};
-
-export const ProductDetailPage = ({
-	favourites,
-	toggleFavourite,
-}: ProductDetailPageProps) => {
+export const ProductDetailPage = () => {
 	// URL parameter
 	const { id } = useParams();
 
@@ -28,6 +21,12 @@ export const ProductDetailPage = ({
 		(state) =>
 			state.items.find((item) => item.product.id === product?.id)?.quantity ??
 			0,
+	);
+
+	const toggleFavourite = useFavouritesStore((state) => state.toggleFavourites);
+
+	const isFavourite = useFavouritesStore(
+		(state) => product !== null && state.favourites.includes(product.id),
 	);
 
 	// Fetch product whenever the ID changes
@@ -117,9 +116,6 @@ export const ProductDetailPage = ({
 		);
 	}
 
-	// Derived values
-	const isFavourite = favourites.includes(product.id);
-
 	const isMaxStock = quantity >= product.stock;
 
 	// Success state
@@ -207,7 +203,7 @@ export const ProductDetailPage = ({
 						<button
 							onClick={() => toggleFavourite(product.id)}
 							className={`rounded-lg border px-4 py-3
-                font-semibold ${
+                font-semibold dark:border-slate-500${
 									isFavourite
 										? 'border-red-200 text-red-600'
 										: 'border-slate-300 text-slate-500'

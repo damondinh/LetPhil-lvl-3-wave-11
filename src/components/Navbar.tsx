@@ -1,18 +1,25 @@
 import type { NavLink as NavLinkType } from '../types/navLink';
-import type { Theme } from '../types/theme';
 import { NavLink } from 'react-router';
 import { useCartStore } from '../store/cartStore';
+import { useFavouritesStore } from '../store/favouritesStore';
+import { useThemeStore } from '../store/themeStore';
 
 type NavbarProps = {
 	navLinks: NavLinkType[];
-	theme: Theme;
-	toggleTheme: () => void;
 };
 
-export const Navbar = ({ navLinks, theme, toggleTheme }: NavbarProps) => {
+export const Navbar = ({ navLinks }: NavbarProps) => {
 	const cartCount = useCartStore((state) =>
 		state.items.reduce((total, item) => total + item.quantity, 0),
 	);
+
+	const favouritesCount = useFavouritesStore(
+		(state) => state.favourites.length,
+	);
+
+	const theme = useThemeStore((state) => state.theme);
+	const toggleTheme = useThemeStore((state) => state.toggleTheme);
+
 	return (
 		<nav className="flex item-center justify-between bg-white px-6 py-4 dark:bg-slate-800">
 			{/* Shop Name */}
@@ -45,9 +52,9 @@ export const Navbar = ({ navLinks, theme, toggleTheme }: NavbarProps) => {
 								{cartCount}
 							</span>
 						)}
-						{link.count !== undefined && link.count > 0 && (
+						{link.href === '/favourites' && favouritesCount > 0 && (
 							<span className="rounded-full bg-emerald-800 px-1.5 py-0.5 text-xs font-semibold text-white">
-								{link.count}
+								{favouritesCount}
 							</span>
 						)}
 					</NavLink>

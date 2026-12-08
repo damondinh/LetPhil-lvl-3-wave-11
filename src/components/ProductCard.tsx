@@ -1,24 +1,23 @@
 import type { Product } from '../types/product';
 import { Link } from 'react-router';
 import { useCartStore } from '../store/cartStore';
+import { useFavouritesStore } from '../store/favouritesStore';
 
 type ProductCardProps = {
 	product: Product;
-	isFavourite: boolean;
-	onToggleFavourite: (productId: number) => void;
 };
 
-export const ProductCard = ({
-	product,
-	isFavourite,
-	onToggleFavourite,
-}: ProductCardProps) => {
+export const ProductCard = ({ product }: ProductCardProps) => {
 	const addToCart = useCartStore((state) => state.addToCart);
 	const quantity = useCartStore(
 		(state) =>
 			state.items.find((item) => item.product.id === product.id)?.quantity ?? 0,
 	);
 	const stockLimitReached = quantity >= product.stock;
+	const toggleFavourite = useFavouritesStore((state) => state.toggleFavourites);
+	const isFavourite = useFavouritesStore((state) =>
+		state.favourites.includes(product.id),
+	);
 
 	return (
 		<div className="rounded-2xl border border-slate-200 bg-white shadow-md mt-4 dark:bg-slate-800 dark:border-none">
@@ -27,8 +26,8 @@ export const ProductCard = ({
 				{/* Favourites button */}
 				<button
 					type="button"
-					onClick={() => onToggleFavourite(product.id)}
-					className="text-sm absolute top-4 right-4 bg-white rounded-full border border-slate-300 px-2 py-1 text-red-500">
+					onClick={() => toggleFavourite(product.id)}
+					className="text-sm absolute top-4 right-4 bg-white rounded-full border border-slate-300 px-2 py-1 text-red-500 dark:bg-slate-700 dark:border-slate-500">
 					{isFavourite ? '♥' : '♡'}
 				</button>
 

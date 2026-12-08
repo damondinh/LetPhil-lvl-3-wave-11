@@ -1,18 +1,14 @@
 import type { Product } from '../types/product';
 import { ProductAll } from '../components/ProductAll.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
+import { useFavouritesStore } from '../store/favouritesStore.ts';
 
 type FavouritesPageProps = {
 	products: Product[];
-	favourites: number[];
-	toggleFavourite: (productId: number) => void;
 };
 
-export const FavouritesPage = ({
-	products,
-	favourites,
-	toggleFavourite,
-}: FavouritesPageProps) => {
+export const FavouritesPage = ({ products }: FavouritesPageProps) => {
+	const favourites = useFavouritesStore((state) => state.favourites);
 	const favouriteProducts = products.filter((product) =>
 		favourites.includes(product.id),
 	);
@@ -21,17 +17,16 @@ export const FavouritesPage = ({
 		<div>
 			<h1 className="text-xl font-bold mt-6 dark:text-white">
 				Your favourites
-				<span className="text-sm text-slate-400"> ({products.length})</span>
+				<span className="text-sm text-slate-400">
+					{' '}
+					({favouriteProducts.length})
+				</span>
 			</h1>
 
 			{favouriteProducts.length === 0 ? (
 				<EmptyState message="Save products by clicking the heart button." />
 			) : (
-				<ProductAll
-					products={favouriteProducts}
-					favourites={favourites}
-					onToggleFavourite={toggleFavourite}
-				/>
+				<ProductAll products={favouriteProducts} />
 			)}
 		</div>
 	);
